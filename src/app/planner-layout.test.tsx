@@ -96,6 +96,29 @@ describe('planner sidebar (spec §3, decisions 2026-11-24 and 2026-11-26)', () =
     expect(screen.queryByRole('link', { name: /inventory/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
+
+  it('puts Company profile just above Sign out, apart from the main sections (2026-11-29)', () => {
+    renderAt('/company');
+    const account = screen.getByRole('navigation', { name: 'Account' });
+    const link = within(account).getByRole('link', { name: 'Company profile' });
+    const signOut = within(account).getByRole('button', { name: 'Sign out' });
+    // Company profile comes first, directly above Sign out.
+    expect(link.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(link.nextElementSibling).toBe(signOut);
+    expect(within(account).getByRole('link', { name: 'Company profile' })).toHaveAttribute(
+      'href',
+      '/company',
+    );
+    expect(within(account).getByRole('link', { name: 'Company profile' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const main = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(main).queryByRole('link', { name: 'Company profile' })).not.toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Services' })).not.toHaveAttribute(
+      'aria-current',
+    );
+  });
 });
 
 describe('phone tab bar (spec §3 mobile app, decision 2026-11-26)', () => {
@@ -114,7 +137,7 @@ describe('phone tab bar (spec §3 mobile app, decision 2026-11-26)', () => {
     expect(await within(bar).findByRole('link', { name: 'Today, 1 overdue' })).toBeInTheDocument();
   });
 
-  it('keeps Dashboard, Vendors, Services and Sign out in the phone top bar menu', async () => {
+  it('keeps Dashboard, Vendors, Services, Company profile and Sign out in the phone top bar menu', async () => {
     renderAt('/today');
     vi.useRealTimers(); // user-event waits on real timers
     await userEvent.setup().click(screen.getByRole('button', { name: 'More' }));
@@ -123,7 +146,11 @@ describe('phone tab bar (spec §3 mobile app, decision 2026-11-26)', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Dashboard', 'Vendors', 'Services', 'Sign out']);
+    ).toEqual(['Dashboard', 'Vendors', 'Services', 'Company profile', 'Sign out']);
+    expect(within(menu).getByRole('menuitem', { name: 'Company profile' })).toHaveAttribute(
+      'href',
+      '/company',
+    );
     expect(within(menu).getByRole('menuitem', { name: 'Dashboard' })).toHaveAttribute(
       'href',
       '/dashboard',

@@ -35,6 +35,18 @@ export default defineConfig([
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'cn',
+              message:
+                "Import cn from '@/lib/utils': it knows the design-system type styles (text-body, text-label, …), the stock one drops colours beside them.",
+            },
+          ],
+        },
+      ],
       'no-restricted-syntax': [
         'error',
         {

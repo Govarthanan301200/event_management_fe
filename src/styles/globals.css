@@ -291,6 +291,26 @@ html[data-contrast='high'] {
   animation: arrive 2s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+/*
+ * A file uploading (Company profile logo): a thin gold segment sweeps the progress line. Reduced
+ * motion gets a still, full line instead (the global rule would otherwise flicker an infinite loop).
+ */
+@keyframes upload-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@utility animate-upload-sweep {
+  animation: upload-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: 100%;
+  }
+}
+
 /* The mobile tab bar and the Add task button must never cover the focused element. */
 html:has([data-tab-bar]) {
   scroll-padding-bottom: 10rem;

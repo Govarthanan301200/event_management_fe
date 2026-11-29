@@ -295,6 +295,10 @@ describe('S6 with a plan', () => {
     const user = userEvent.setup();
     const { router } = start('/events/e1');
     const requested = await screen.findByRole('region', { name: /Requested by client/ });
+    // Food and Beverage is fully planned, so its category starts closed (2026-11-29).
+    const food = within(requested).getByRole('button', { name: /Food and Beverage/ });
+    expect(food).toHaveTextContent('✓ 1 of 1 planned');
+    await user.click(food);
     expect(within(requested).getByText('✓ Planned')).toBeInTheDocument();
     await user.click(within(requested).getByRole('link', { name: 'Add DJ / VDJ to plan' }));
     expect(await screen.findByRole('dialog', { name: 'Add service' })).toBeInTheDocument();

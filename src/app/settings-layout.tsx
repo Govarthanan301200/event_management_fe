@@ -7,8 +7,8 @@ const sections = [
 ];
 
 /**
- * Spec §3 Settings. Company profile (name, logo for the client form) waits for file storage
- * (decision 2026-11-24), so only the catalogue and function types are here.
+ * Spec §3 Settings, labelled Services in the UI (2026-11-26): the catalogue and function types.
+ * Spec §3's Company profile has its own sidebar item above Sign out instead (user, 2026-11-29).
  */
 export function SettingsLayout() {
   return (

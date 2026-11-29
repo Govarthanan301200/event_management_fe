@@ -1,4 +1,5 @@
 import {
+  Building2,
   CalendarCheck,
   CalendarDays,
   LayoutDashboard,
@@ -31,6 +32,9 @@ const mainSections: Section[] = [
   { to: '/settings', label: 'Services', icon: List },
 ];
 
+/** The company's own profile sits apart, just above Sign out (user request 2026-11-29). */
+const companySection: Section = { to: '/company', label: 'Company profile', icon: Building2 };
+
 /**
  * Planner web shell (design system: left sidebar on `surface-sunken`, active item with a
  * `gold-soft` fill and a 3px `gold` bar). Below 1024px the sidebar collapses to icons; below 640px
@@ -51,9 +55,10 @@ export function PlannerLayout() {
             <SidebarLink key={section.to} section={section} />
           ))}
         </nav>
-        <div className="px-2 lg:px-3">
+        <nav aria-label="Account" className="flex flex-col gap-1 px-2 lg:px-3">
+          <SidebarLink section={companySection} />
           <SignOutButton />
-        </div>
+        </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
