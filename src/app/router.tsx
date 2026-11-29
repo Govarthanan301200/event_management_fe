@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RequireAuth, SignInPage } from '@/features/auth';
 import { CataloguePage, FunctionTypesPage } from '@/features/catalogue';
+import { CompanyProfilePage } from '@/features/company';
 import { ClientFormPage } from '@/features/client-form';
 import { DashboardPage } from '@/features/dashboard';
 import { TodayPage, UpcomingPage } from '@/features/day-of';
@@ -56,6 +57,7 @@ export const routes = [
           { path: '/vendors/new', element: <NewVendorPage /> },
           { path: '/vendors/:vendorId', element: <VendorProfilePage /> },
           { path: '/vendors/:vendorId/edit', element: <EditVendorPage /> },
+          { path: '/company', element: <CompanyProfilePage /> },
           {
             path: '/settings',
             element: <SettingsLayout />,
@@ -63,6 +65,8 @@ export const routes = [
               { index: true, element: <Navigate to="/settings/catalogue" replace /> },
               { path: 'catalogue', element: <CataloguePage /> },
               { path: 'function-types', element: <FunctionTypesPage /> },
+              // Company profile moved out of Services to its own sidebar item (2026-11-29).
+              { path: 'company', element: <Navigate to="/company" replace /> },
             ],
           },
         ],

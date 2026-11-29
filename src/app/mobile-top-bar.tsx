@@ -12,7 +12,7 @@ import { useSignOut } from './use-sign-out';
 
 /**
  * Below 640px the sidebar gives way to the tab bar (decision 2026-11-26), so the rest of the web
- * app's sections (Dashboard, Vendors, Services) and Sign out sit in this bar's ⋯ menu.
+ * app's sections (Dashboard, Vendors, Services), then Company profile and Sign out, sit in this bar's ⋯ menu.
  */
 export function MobileTopBar() {
   const signOut = useSignOut();
@@ -36,6 +36,9 @@ export function MobileTopBar() {
             <Link to="/settings">Services</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild className="h-12">
+            <Link to="/company">Company profile</Link>
+          </DropdownMenuItem>
           <DropdownMenuItem className="h-12" onSelect={signOut}>
             Sign out
           </DropdownMenuItem>

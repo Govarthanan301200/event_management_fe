@@ -3,18 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Spec §17: "create event → submit form → add service → add task → receive reminder → mark done".
  *
- * Needs the real stack, so it is skipped unless configured:
- * - Backend on E2E_API_URL (default http://localhost:8000) started with
- *   `E2E_HOOKS=true PUSH_TRANSPORT=memory` against a TEST database (never the live one);
- * - a planner made with `npm run company:create` in that database: E2E_PLANNER_EMAIL and
- *   E2E_PLANNER_PASSWORD; the FE dev server pointing at that backend.
+ * Needs the real TEST stack, so it is skipped unless .env.e2e is filled in (see .env.e2e.example):
+ * playwright.config.ts then starts the backend on 8001 (Backend/.env.test: E2E_HOOKS on, memory
+ * push) and the FE on 5174, and e2e/global-setup.ts seeds the planner's company. Never live data.
  * Push is recorded by the backend's memory transport, since a headless browser has no push service;
  * the reminder tick runs on demand through the test-only hook instead of waiting a minute.
  */
 
 const email = process.env.E2E_PLANNER_EMAIL;
 const password = process.env.E2E_PLANNER_PASSWORD;
-const api = (process.env.E2E_API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+const api = (process.env.VITE_API_URL ?? 'http://localhost:8001').replace(/\/$/, '');
 
 test.skip(
   !email || !password,
