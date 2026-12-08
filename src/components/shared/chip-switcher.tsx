@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { Chip } from './chip';
 
 export type ChipOption = { id: string; label: string; detail?: string };
 
@@ -22,30 +23,20 @@ export function ChipSwitcher({ label, options, value, onChange, className }: Chi
       aria-label={label}
       className={cn('flex gap-2 overflow-x-auto whitespace-nowrap', className)}
     >
-      {options.map((option) => {
-        const on = option.id === value;
-        return (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => {
-              onChange(option.id);
-            }}
-            className={cn(
-              'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-label transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:h-8',
-              on
-                ? 'border-[1.5px] border-gold bg-gold-soft text-foreground'
-                : 'border-input text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {option.label}
-            {option.detail ? (
-              <span className="text-muted-foreground tabular-nums">{option.detail}</span>
-            ) : null}
-          </button>
-        );
-      })}
+      {options.map((option) => (
+        <Chip
+          key={option.id}
+          pressed={option.id === value}
+          onClick={() => {
+            onChange(option.id);
+          }}
+        >
+          {option.label}
+          {option.detail ? (
+            <span className="text-muted-foreground tabular-nums">{option.detail}</span>
+          ) : null}
+        </Chip>
+      ))}
     </div>
   );
 }

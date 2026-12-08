@@ -5,6 +5,7 @@ import {
   formatDateRange,
   formatDateTime,
   formatDay,
+  formatFullDay,
   formatINR,
   formatINRCompact,
   formatTimeRange,
@@ -63,6 +64,11 @@ describe('function dates and times', () => {
   it('formats a calendar date without shifting it across time zones', () => {
     expect(formatDay('2099-02-12')).toBe('12 Feb 2099');
     expect(formatDay(`${thisYear}-02-12`)).toBe('12 Feb');
+  });
+
+  it('keeps the year on dates that leave the app, even in the current year', () => {
+    expect(formatFullDay(`${thisYear}-02-14`)).toBe(`14 Feb ${thisYear}`);
+    expect(formatFullDay('2099-12-01')).toBe('1 Dec 2099');
   });
 
   it('formats date ranges compactly', () => {

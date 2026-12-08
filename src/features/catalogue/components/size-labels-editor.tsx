@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_SIZE_LABELS, sizeLabelSchema } from '../api/catalogue.schema';
-import { NameDialog } from './name-dialog';
+import { NameDialog } from '@/components/shared/name-dialog';
 
 type SizeLabelsEditorProps = {
   categoryName: string;

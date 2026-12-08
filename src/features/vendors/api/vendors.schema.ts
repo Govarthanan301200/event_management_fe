@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalPhoneField, phoneField } from '@/lib/phone';
 
 // Mirrors Backend/src/modules/vendors/vendors.schema.ts.
 
@@ -82,28 +83,8 @@ export type VendorDetail = z.infer<typeof vendorDetailSchema>;
 
 // Form schema (same limits as the backend).
 
-const phonePattern = /^\+?[0-9 ()-]+$/;
-const hasPhoneDigits = (value: string) => {
-  const digits = value.replace(/\D/g, '').length;
-  return digits >= 8 && digits <= 15;
-};
-const phone = z
-  .string()
-  .trim()
-  .min(1, 'Enter a phone number')
-  .regex(phonePattern, 'Use digits, spaces and an optional leading +')
-  .refine(hasPhoneDigits, 'Enter a phone number with 8 to 15 digits');
-const optionalPhone = z
-  .string()
-  .trim()
-  .refine(
-    (value) => value === '' || phonePattern.test(value),
-    'Use digits, spaces and an optional leading +',
-  )
-  .refine(
-    (value) => value === '' || hasPhoneDigits(value),
-    'Enter a phone number with 8 to 15 digits',
-  );
+const phone = phoneField;
+const optionalPhone = optionalPhoneField;
 const optionalText = (max: number, label: string) =>
   z.string().trim().max(max, `Keep the ${label} under ${max} characters`);
 

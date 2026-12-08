@@ -1,6 +1,6 @@
 import { formatINR } from '@/lib/format';
 import type { FunctionPlanView } from '../../lib/by-function-view';
-import { Tag } from '../tag';
+import { Tag } from '@/components/shared/tag';
 import { FunctionLineItem } from './function-line-item';
 
 type FunctionPlanListProps = { view: FunctionPlanView; onEdit: (lineId: string) => void };

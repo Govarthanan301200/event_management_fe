@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import type { ServiceLine } from '../api/plan.schema';
 import { summariseQuantities, type ParameterKey } from '../lib/quantities';
 import { LineRowsTable } from './line-rows-table';
-import { Tag } from './tag';
+import { Tag } from '@/components/shared/tag';
 
 type LineRowProps = {
   line: ServiceLine;

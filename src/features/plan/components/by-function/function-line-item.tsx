@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FunctionLineView } from '../../lib/by-function-view';
-import { Tag } from '../tag';
+import { Tag } from '@/components/shared/tag';
 
 type FunctionLineItemProps = {
   line: FunctionLineView;

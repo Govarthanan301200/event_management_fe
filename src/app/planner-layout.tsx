@@ -6,34 +6,49 @@ import {
   List,
   ListTodo,
   LogOut,
+  Package,
+  ShieldCheck,
   Store,
-  type LucideIcon,
 } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
+import { SidebarLink, type SidebarSection } from '@/components/shared/sidebar-link';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { MobileTabBar } from './mobile-tab-bar';
 import { MobileTopBar } from './mobile-top-bar';
+import { useAdminAccess } from './use-admin-access';
 import { useSignOut } from './use-sign-out';
 
-type Section = { to: string; label: string; icon: LucideIcon };
-
 /**
- * Spec §3 sections that exist so far, Dashboard first (Module 9, decision 2026-11-26). Inventory
- * (Module 10) joins the list when it is built (decision 2026-11-24). Today and Upcoming, the mobile
- * app's tabs, also work on the web (decision 2026-11-26).
+ * Spec §3 sections, Dashboard first (Module 9, decision 2026-11-26). Inventory (Module 10) sits
+ * right after Services (spec §16 "below Catalogue"; decision 2026-11-29). Today and Upcoming, the
+ * mobile app's tabs, also work on the web (decision 2026-11-26).
  */
-const mainSections: Section[] = [
+const mainSections: SidebarSection[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/today', label: 'Today', icon: CalendarCheck },
   { to: '/upcoming', label: 'Upcoming', icon: ListTodo },
   { to: '/vendors', label: 'Vendors', icon: Store },
   { to: '/settings', label: 'Services', icon: List },
+  { to: '/inventory', label: 'Inventory', icon: Package },
 ];
 
 /** The company's own profile sits apart, just above Sign out (user request 2026-11-29). */
-const companySection: Section = { to: '/company', label: 'Company profile', icon: Building2 };
+const companySection: SidebarSection = {
+  to: '/company',
+  label: 'Company profile',
+  icon: Building2,
+};
+
+/**
+ * The S16 inventory console, for planners who are also admins (user request 2026-12-08). It has
+ * its own sign-in (a separate session), so the link opens that if the admin isn't signed in there.
+ */
+const adminSection: SidebarSection = {
+  to: '/admin',
+  label: 'Admin console',
+  icon: ShieldCheck,
+};
 
 /**
  * Planner web shell (design system: left sidebar on `surface-sunken`, active item with a
@@ -41,6 +56,7 @@ const companySection: Section = { to: '/company', label: 'Company profile', icon
  * the bottom tab bar (Today · Upcoming · Events) replaces it (decision 2026-11-26).
  */
 export function PlannerLayout() {
+  const isAdmin = useAdminAccess();
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 flex h-dvh w-14 shrink-0 flex-col border-r border-border bg-sidebar py-4 max-sm:hidden lg:w-sidebar">
@@ -56,6 +72,7 @@ export function PlannerLayout() {
           ))}
         </nav>
         <nav aria-label="Account" className="flex flex-col gap-1 px-2 lg:px-3">
+          {isAdmin ? <SidebarLink section={adminSection} /> : null}
           <SidebarLink section={companySection} />
           <SignOutButton />
         </nav>
@@ -70,29 +87,6 @@ export function PlannerLayout() {
       </div>
       <MobileTabBar />
     </div>
-  );
-}
-
-type SidebarLinkProps = { section: Section };
-
-function SidebarLink({ section }: SidebarLinkProps) {
-  const Icon = section.icon;
-  return (
-    <NavLink
-      to={section.to}
-      title={section.label}
-      className={({ isActive }) =>
-        cn(
-          'flex h-10 items-center justify-center gap-3 rounded-sm border-l-3 px-2 text-label transition-colors duration-200 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:justify-start lg:px-3',
-          isActive
-            ? 'border-gold bg-gold-soft text-foreground'
-            : 'border-transparent text-muted-foreground hover:text-foreground',
-        )
-      }
-    >
-      <Icon className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-      <span className="sr-only lg:not-sr-only">{section.label}</span>
-    </NavLink>
   );
 }
 
