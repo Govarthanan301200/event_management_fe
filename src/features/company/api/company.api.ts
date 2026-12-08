@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import { getAccessToken } from '@/features/auth/api/supabase';
-import { ApiError, apiRequest, dataOf } from '@/lib/api-client';
-import { companyProfileSchema, uploadedFileSchema, uploadSchema } from './company.schema';
+import { apiRequest, dataOf } from '@/lib/api-client';
+import { putToStorage, uploadedFileSchema, uploadSchema } from '@/lib/direct-upload';
+import { companyProfileSchema } from './company.schema';
 
 export const companyKeys = {
   all: ['company'] as const,
@@ -52,13 +53,7 @@ export async function uploadLogoFile(file: File): Promise<string> {
     token,
     body: { use: 'company_logo', contentType: file.type, sizeBytes: file.size },
   });
-  const put = await fetch(upload.uploadUrl, {
-    method: upload.method,
-    headers: upload.headers,
-    body: file,
-  }).catch(() => null);
-  if (!put?.ok)
-    throw new ApiError(put?.status ?? 0, "The logo didn't upload. Try again.", 'UPLOAD_FAILED');
+  await putToStorage(upload, file, "The logo didn't upload. Try again.");
   const checked = await apiRequest(
     `/api/v1/files/${upload.fileId}/complete`,
     dataOf(uploadedFileSchema),

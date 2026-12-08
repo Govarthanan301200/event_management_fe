@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { LineForm } from '../../lib/line-form';
-import { Tag } from '../tag';
+import { Tag } from '@/components/shared/tag';
 
 const LINE_VENDOR = '__default';
 

@@ -12,11 +12,14 @@ import {
   type EventView,
   type FunctionInput,
 } from './events.schema';
+import { openEventsSoonestFirst } from '../lib/open-events';
 
 export const eventsKeys = {
   all: ['events'] as const,
   lists: () => [...eventsKeys.all, 'list'] as const,
   list: (view: EventView) => [...eventsKeys.lists(), view] as const,
+  /** Open events for pickers outside the event (the inventory enquiry). */
+  open: () => [...eventsKeys.lists(), 'open'] as const,
   detail: (eventId: string) => [...eventsKeys.all, 'detail', eventId] as const,
   impact: (eventId: string, functionId: string) =>
     [...eventsKeys.detail(eventId), 'impact', functionId] as const,
@@ -44,6 +47,27 @@ export function eventListOptions(view: EventView) {
         { token: await getAccessToken() },
       ),
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  });
+}
+
+/** Upcoming events can't exceed this many in one read (the API's page limit). */
+const OPEN_EVENTS_LIMIT = 100;
+
+/**
+ * Open events, soonest first, for the inventory Enquire panel (decision 2026-11-29). Reads the
+ * Upcoming view (events from today on, or with no functions yet): past events aren't worth an
+ * enquiry. SPEC-GAP: one page of up to 100 upcoming events, enough for one planner in v1.
+ */
+export function openEventsOptions() {
+  return queryOptions({
+    queryKey: eventsKeys.open(),
+    queryFn: async () =>
+      apiRequest(
+        `/api/v1/events?view=upcoming&limit=${String(OPEN_EVENTS_LIMIT)}`,
+        eventPageSchema,
+        { token: await getAccessToken() },
+      ),
+    select: (page) => openEventsSoonestFirst(page.data),
   });
 }
 

@@ -10,6 +10,7 @@ import {
 } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import {
+  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -21,6 +22,8 @@ type SortableListProps = {
   /** Name of an item for screen-reader announcements ("Picked up Decor."). */
   nameOf: (id: string) => string;
   onMove: (id: string, overId: string) => void;
+  /** `grid` for tiles that wrap (inventory photos); rows move only up and down. */
+  layout?: 'list' | 'grid';
   children: ReactNode;
 };
 
@@ -29,7 +32,13 @@ type SortableListProps = {
  * arrow keys to move, Space to drop, Escape to cancel. Rows use `useSortableRow`.
  * The ⋯ menu's Move up / Move down is the single-pointer alternative (WCAG 2.2, 2.5.7).
  */
-export function SortableList({ ids, nameOf, onMove, children }: SortableListProps) {
+export function SortableList({
+  ids,
+  nameOf,
+  onMove,
+  layout = 'list',
+  children,
+}: SortableListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -57,11 +66,14 @@ export function SortableList({ ids, nameOf, onMove, children }: SortableListProp
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis]}
+      modifiers={layout === 'list' ? [restrictToVerticalAxis] : []}
       accessibility={{ announcements }}
       onDragEnd={handleDragEnd}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={ids}
+        strategy={layout === 'list' ? verticalListSortingStrategy : rectSortingStrategy}
+      >
         {children}
       </SortableContext>
     </DndContext>

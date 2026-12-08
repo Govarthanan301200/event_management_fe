@@ -84,6 +84,14 @@ function currentYear(timeZone: string): number {
   return Number(new Intl.DateTimeFormat('en-IN', { year: 'numeric', timeZone }).format(new Date()));
 }
 
+/**
+ * Always with the year: "14 Feb 2027". For text that leaves the app (the inventory enquiry's
+ * WhatsApp message), where "this year" depends on when it is read.
+ */
+export function formatFullDay(isoDate: string): string {
+  return dayMonthYear.format(calendarDate(isoDate));
+}
+
 /** Function dates: "12 Feb" in the current year, otherwise "12 Feb 2027". */
 export function formatDay(isoDate: string, timeZone = 'Asia/Kolkata'): string {
   const date = calendarDate(isoDate);
@@ -126,4 +134,12 @@ export function endsNextDay(start: string, end: string | null): boolean {
 export function formatTimeRange(start: string, end: string | null): string {
   if (end === null) return formatClock(start);
   return `${formatClock(start)} – ${formatClock(end)}${endsNextDay(start, end) ? ' +1' : ''}`;
+}
+
+const MB = 1024 * 1024;
+
+/** "3.4 MB" or "640 KB", rounded up so a file just over the limit never reads as the limit. */
+export function formatFileSize(bytes: number): string {
+  if (bytes >= MB) return `${Math.ceil((bytes * 10) / MB - 1e-9) / 10} MB`;
+  return `${Math.max(1, Math.ceil(bytes / 1024 - 1e-9))} KB`;
 }

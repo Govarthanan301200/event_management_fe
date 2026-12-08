@@ -10,7 +10,7 @@ import type { EventFunction } from '@/features/events';
 import { formatINR } from '@/lib/format';
 import type { ServiceLine } from '../api/plan.schema';
 import { formatQuantity, type ParameterKey } from '../lib/quantities';
-import { Tag } from './tag';
+import { Tag } from '@/components/shared/tag';
 
 type LineRowsTableProps = {
   line: ServiceLine;

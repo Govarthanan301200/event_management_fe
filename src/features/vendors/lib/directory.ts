@@ -46,17 +46,4 @@ export function orderedTags(
   ];
 }
 
-/** `tel:` link target: keep + and digits only. */
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
-
-/**
- * WhatsApp link (spec §9 design idea). wa.me needs the country code: a 10-digit number is
- * assumed Indian (+91), the app's market.
- */
-export function whatsAppHref(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const international = digits.length === 10 ? `91${digits}` : digits.replace(/^0+/, '');
-  return `https://wa.me/${international}`;
-}
+export { telHref, whatsAppHref } from '@/lib/phone';

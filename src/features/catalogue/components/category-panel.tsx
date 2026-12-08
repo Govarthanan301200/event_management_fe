@@ -8,7 +8,7 @@ import { archiveWithUndo } from '@/lib/archive-with-undo';
 import { moveBy, withArchivedLast } from '@/lib/order';
 import type { ServiceDialogMode } from '../lib/service-form';
 import { CategorySettings } from './category-settings';
-import { NameDialog } from './name-dialog';
+import { NameDialog } from '@/components/shared/name-dialog';
 import { RowMenu } from '@/components/shared/row-menu';
 import { ServiceDialog } from './service-dialog';
 import { ServiceTable } from './service-table';

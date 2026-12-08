@@ -13,12 +13,19 @@ const passwordSchema = z.object({
 });
 type PasswordForm = z.infer<typeof passwordSchema>;
 
-type PasswordSignInFormProps = { disabled: boolean };
+type PasswordSignInFormProps = {
+  disabled: boolean;
+  /** The admin console signs in through its own Supabase session (decision 2026-11-29). */
+  signIn?: (email: string, password: string) => Promise<void>;
+};
 
-/** On success the session listener redirects to Events; nothing else to do here. */
-export function PasswordSignInForm({ disabled }: PasswordSignInFormProps) {
+/** On success the session listener redirects; nothing else to do here. */
+export function PasswordSignInForm({
+  disabled,
+  signIn: send = signInWithPassword,
+}: PasswordSignInFormProps) {
   const signIn = useMutation({
-    mutationFn: (values: PasswordForm) => signInWithPassword(values.email, values.password),
+    mutationFn: (values: PasswordForm) => send(values.email, values.password),
   });
   const form = useForm<PasswordForm>({
     resolver: zodResolver(passwordSchema),

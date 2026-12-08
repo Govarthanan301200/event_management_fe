@@ -2,7 +2,7 @@ import type { FieldError, FieldErrorsImpl, Merge, Path, UseFormRegister } from '
 import { Input } from '@/components/ui/input';
 import type { LineForm, QuantityForm } from '../../lib/line-form';
 import type { ParameterKey } from '../../lib/quantities';
-import { Tag } from '../tag';
+import { Tag } from '@/components/shared/tag';
 
 type QuantityErrors = Merge<FieldError, FieldErrorsImpl<QuantityForm>>;
 

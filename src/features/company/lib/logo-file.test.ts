@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkLogoFile, formatFileSize, LOGO_MAX_BYTES } from './logo-file';
+import { formatFileSize } from '@/lib/format';
+import { checkLogoFile, LOGO_MAX_BYTES } from './logo-file';
 
 describe('checkLogoFile (same rule as the server)', () => {
   it('allows PNG, JPG and WebP up to 2 MB', () => {
