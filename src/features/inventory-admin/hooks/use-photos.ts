@@ -1,15 +1,27 @@
 import { useMutation } from '@tanstack/react-query';
-import { attachPhoto, removePhoto, reorderPhotos, uploadPhoto } from '../api/inventory-admin.api';
+import { attachPhoto, preparePhoto, removePhoto, reorderPhotos } from '../api/inventory-admin.api';
 import { resizePhoto } from '../lib/photo-file';
 import { useItemSaved } from './use-items';
 
-/** Resize in the browser, then the three upload steps, then attach as the item's last photo. */
+/**
+ * Uploading photos, in two parts so several go faster:
+ * - `prepare`: resize in the browser, upload straight to storage, and the server's check. Several
+ *   photos can prepare at once.
+ * - `attach`: add the checked photo as the item's last, one at a time in the order chosen. The edit
+ *   panel shows it at once; the items list refreshes in the background, without holding the next.
+ */
 export function useUploadPhoto(itemId: string) {
   const saved = useItemSaved();
-  return useMutation({
-    mutationFn: async (file: File) => uploadPhoto(itemId, await resizePhoto(file)),
-    onSuccess: saved,
+  const attach = useMutation({
+    mutationFn: (fileId: string) => attachPhoto(itemId, fileId),
+    onSuccess: (item) => {
+      void saved(item);
+    },
   });
+  return {
+    prepare: async (file: File) => preparePhoto(itemId, await resizePhoto(file)),
+    attach: attach.mutateAsync,
+  };
 }
 
 export function useRemovePhoto(itemId: string) {

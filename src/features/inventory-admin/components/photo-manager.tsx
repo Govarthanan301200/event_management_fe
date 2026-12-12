@@ -57,9 +57,14 @@ export function PhotoManager({ item, online }: PhotoManagerProps) {
       return { file, key: preview, preview };
     });
     setPending((current) => [...current, ...queued.map(({ key, preview }) => ({ key, preview }))]);
-    for (const entry of queued) {
+    // Every photo resizes, uploads and is checked at the same time; they are then attached one
+    // by one in the order chosen, so the order (and the cover) is what the admin picked.
+    const prepared = queued.map((entry) => upload.prepare(entry.file));
+    for (const promise of prepared) void promise.catch(() => undefined); // handled in the loop
+    for (const [index, entry] of queued.entries()) {
       try {
-        await upload.mutateAsync(entry.file);
+        const fileId = await prepared[index];
+        if (fileId !== undefined) await upload.attach(fileId);
       } catch (error) {
         setProblem(
           error instanceof Error && !('status' in error)
@@ -118,7 +123,7 @@ export function PhotoManager({ item, online }: PhotoManagerProps) {
           reorder.mutate(moveTo(ids, id, overId));
         }}
       >
-        <ul aria-label="Photos" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <ul aria-label="Photos" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {item.photos.map((photo, index) => (
             <PhotoTile
               key={photo.fileId}

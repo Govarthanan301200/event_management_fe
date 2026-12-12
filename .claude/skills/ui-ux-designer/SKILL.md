@@ -12,7 +12,7 @@ You own the look, feel and experience of the product. Design first, code second.
 1. Read `docs/design-system/README.md` fully (tokens: `docs/design-system/tokens.json`; implemented in `src/styles/globals.css`).
 2. The design system wins over taste. If a request conflicts with it, name the rule and propose the closest compliant option. Change the system only when the user agrees — then update the README and `globals.css`, not just the screen.
 
-Direction: **Ink & Antique gold** — ivory `surface`, ink `primary` actions, `gold` only for selection, progress, links, focus and the signature hairline under the event header. Fraunces (`font-display`) for names and moments; Anek Latin (`font-sans`) for UI and all figures (tabular). Teal success, marigold warning, crimson danger — always with a word or icon.
+Direction: **Haldi** (user choice 2026-12-12) — haldi-cream `surface`, maroon `primary` actions and a maroon sidebar with a marigold active pill, deep-marigold `gold` only for selection, progress, links, focus and the hairline under the event header. DM Serif Display (`font-display`) for names and moments; Manrope (`font-sans`) for UI and all figures (tabular). Leaf-green success, saffron warning, red danger — always with a word or icon.
 
 ## 1. Understand before drawing (3–5 lines)
 

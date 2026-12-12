@@ -1,9 +1,9 @@
-**Ink & Antique gold.** A black-tie invitation turned into a working tool. Warm ivory paper, deep ink type, and one thread of antique gold that marks what is selected, active or special. Calm enough for an 80-row budget table and refined enough to send to a bride.
+**Haldi** (chosen by the user 2026-12-12; replaces Ink & Antique gold). The warmth of a haldi morning turned into a working tool: haldi-cream paper, deep maroon for actions and the sidebar, and marigold that marks what is selected, active or special. Calm enough for an 80-row budget table and festive enough to send to a bride.
 
 ## Principles
 
 1. **The invitation, not the decoration.** Premium comes from restraint: generous space, fine hairlines, confident type. No florals, mandala patterns, paisley, gradients or glitter. The wedding provides the colour; the tool stays composed.
-2. **Ink acts, gold marks.** `primary` (ink) is for actions. `gold` is for state and signature: what is selected, current, in progress, or the brand moment. Gold is never a button fill and never a status.
+2. **Maroon acts, marigold marks.** `primary` (maroon) is for actions. `gold` (deep marigold) is for state and signature: what is selected, current, in progress, or the brand moment. Gold is never a button fill and never a status. The bright `marigold` is used only as a fill on maroon (the active sidebar item).
 3. **Money is the hero of planning.** Figures are large, tabular, right-aligned and in Indian grouping. Every total is one click from its parts.
 4. **Calm on the day.** S12 (Today) is used while walking, in sunlight, under pressure. It has the largest targets, the fewest words and the strongest contrast in the product.
 5. **One screen, one job.** Each screen has one primary action; everything else is secondary, ghost or in a ⋯ menu.
@@ -21,9 +21,9 @@
 
 ## Colour
 
-- Page ground is `surface`; content sits on `surface-raised` cards and tables; chrome (sidebar, table headers, category bands) is `surface-sunken`. Three planes only.
+- Page ground is `surface` (haldi cream); content sits on `surface-raised` cards and tables; chrome (table headers, category bands) is `surface-sunken` (paper). The sidebar is its own maroon plane (`sidebar`), with cream text and the active item as a marigold pill.
 - Body text is `ink`; secondary text is `ink-muted`. Use `ink-subtle` only for icons, placeholders and disabled states.
-- The primary action is `primary` with `on-primary` text. In dark theme it inverts to an ivory button with ink text: this is intentional and is the most "black-tie" moment of the dark UI.
+- The primary action is `primary` (maroon) with `on-primary` (cream) text. In dark theme it becomes a marigold button with dark text.
 - `gold` appears as **lines and small marks**: the 2px indicator under the selected tab, the 3px bar beside the active nav item, the border of the active function chip, progress fills, links, the 1px hairline under the event header, and the S1 monogram. Keep gold under ~5% of any screen.
 - `gold-soft` is the selected or "today" fill (selected table row, ticked service on S1, current function).
 - Status always pairs a colour with a word or icon: `success` + check for Done and Planned; `warning` word tags for "edited" and "changed"; `danger` + ⚠ for over budget, Overdue and Issue. Status tags use the `-soft` fill with the strong colour as text.
@@ -32,11 +32,11 @@
 
 ## Typography
 
-- Two families. `display` (Fraunces) for names and moments; `sans` (Anek Latin) for the interface. Load both from Google Fonts: Fraunces with `opsz` and `wght` axes, `SOFT` 30 and `WONK` 0 (the elegant cut); Anek Latin with `wght`.
+- Two families. `display` (DM Serif Display, one weight) for names and moments; `sans` (Manrope) for the interface. Load both from Google Fonts: DM Serif Display regular and italic; Manrope with `wght` 400–800.
 - Use the display face only for: the event name (`headline`), the S1 hero (`display`), function names in By-function view, vendor names on profiles and drawer titles (`title-serif`), and the dashboard greeting. Never for buttons, labels, tables or numbers.
 - Everything else is `sans`: `body` on web, `body-touch` on mobile and in every mobile input, `body-strong` for service names and task titles, `label` for chips, tabs and column headers, `caption` for timestamps, `overline` for category bands and task group headers.
-- All figures use `figure` or `figure-lg` with `font-variant-numeric: tabular-nums lining-nums`. Before shipping, confirm Anek Latin's `tnum` feature in your browser; if it is missing, set figures in `system-ui` with tabular-nums rather than let columns wobble.
-- Tamil (later): Anek Tamil is the companion to Anek Latin and Noto Serif Tamil sits behind Fraunces in the stacks, so Tamil strings need no new decisions.
+- All figures use `figure` or `figure-lg` with `font-variant-numeric: tabular-nums lining-nums`. Before shipping, confirm Manrope's `tnum` feature in your browser; if it is missing, set figures in `system-ui` with tabular-nums rather than let columns wobble.
+- Tamil (later): Anek Tamil sits behind Manrope and Noto Serif Tamil behind DM Serif Display in the stacks, so Tamil strings need no new decisions.
 - Never set text below 12px, never use all caps except `overline`, and never use more than three sizes in one card.
 
 ## Money, dates and numbers
@@ -52,7 +52,7 @@
 
 Spacing is a 4px grid: `space-1` … `space-16`. Radii are `radius-sm` (controls), `radius-md` (cards), `radius-lg` (drawers, sheets) and `radius-pill` (chips, progress).
 
-**Planner web shell.** A left sidebar (`sidebar-width`, `surface-sunken`) holds Dashboard, Events, Vendors, Inventory and Settings. The active item gets `gold-soft` fill and a 3px `gold` bar. Content sits on `surface` with a `space-8` gutter, capped at `content-max` (tables may run full width). The sidebar collapses to icons below 1024px.
+**Planner web shell.** A left sidebar (`sidebar-width`, maroon `sidebar`) holds Dashboard, Events, Vendors, Inventory and Settings. Items are `sidebar-muted` cream text; hover fills `sidebar-hover`; the active item is a `marigold` pill with maroon text; focus rings in the sidebar are marigold. Content sits on `surface` with a `space-8` gutter, capped at `content-max` (tables may run full width). The sidebar collapses to icons below 1024px.
 
 **Event workspace.** The header shows the event name in `headline`, the client and budget in `ink-muted`, a status badge, and the tabs Overview · Plan by category · By function · Summary · Tasks. Below the tabs is a 1px `gold` hairline: the one ornamental line in the product. The function strip ("Mehendi 150 · Sangeet 400 · …") stays sticky under the tabs on S7 and S9.
 
@@ -95,7 +95,7 @@ Build on shadcn/ui; restyle through tokens, not per-component overrides.
 - Use Lucide icons (shadcn's default) at a 1.5px stroke: 16px in tables and chips, 20px in buttons and nav, 24px on mobile actions.
 - Icons are `ink-muted` at rest and `ink` when active; use `danger` only beside a danger word.
 - There's no emoji, and no filled or duotone icons.
-- The product has no logo yet. Set the product name in `title-serif`. On S1, show the planner company's own logo, or its initials in `gold` Fraunces as a monogram.
+- The product has no logo yet. Set the product name in `title-serif`. On S1, show the planner company's own logo, or its initials in `gold` DM Serif Display as a monogram.
 
 ## Accessibility
 

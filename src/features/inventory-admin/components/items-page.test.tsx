@@ -66,7 +66,7 @@ describe('S16 items list (spec §16)', () => {
     expect(screen.queryByRole('button', { name: /^Reorder/ })).not.toBeInTheDocument();
   });
 
-  it('reorders only within one category: drag handles and Move down appear, and the order is saved', async () => {
+  it('reorders only within one category: drag handles and Move later appear, and the order is saved', async () => {
     const user = userEvent.setup();
     const { backend } = start('/admin/items?category=c1');
     expect(
@@ -74,7 +74,7 @@ describe('S16 items list (spec §16)', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Choose one category to change the order.')).not.toBeInTheDocument();
     await openRowMenu(user, 'Crystal chandelier');
-    await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move later' }));
     await waitFor(() => {
       expect(backend.calls).toContainEqual({
         method: 'PUT',
