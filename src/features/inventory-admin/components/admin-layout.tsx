@@ -27,7 +27,10 @@ export function AdminLayout() {
   const signOut = useAdminSignOut();
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 flex h-dvh w-14 shrink-0 flex-col border-r border-border bg-sidebar py-4 max-sm:hidden lg:w-sidebar">
+      <aside
+        data-sidebar
+        className="sticky top-0 flex h-dvh w-14 shrink-0 flex-col border-r border-sidebar-border bg-sidebar py-4 text-sidebar-foreground max-sm:hidden lg:w-sidebar"
+      >
         <div className="flex h-10 flex-col justify-center px-2 lg:px-5">
           <span className="hidden text-title-serif font-display lg:inline">Inventory admin</span>
           <span className="mx-auto text-title-serif font-display lg:hidden" aria-hidden="true">
@@ -43,7 +46,7 @@ export function AdminLayout() {
           <Button
             variant="ghost"
             title="Sign out"
-            className="h-10 w-full justify-center gap-3 px-2 text-muted-foreground lg:justify-start lg:px-3"
+            className="h-10 w-full justify-center gap-3 rounded-md px-2 font-semibold text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground focus-visible:ring-sidebar-ring/50 lg:justify-start lg:px-3"
             onClick={signOut}
           >
             <LogOut className="size-5" strokeWidth={1.5} aria-hidden="true" />

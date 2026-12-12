@@ -1,6 +1,6 @@
-/* Ink & Antique gold — design tokens for Tailwind v4 + shadcn/ui.
+/* Haldi — design tokens for Tailwind v4 + shadcn/ui (theme chosen by the user 2026-12-12).
    Source of truth: docs/design-system/tokens.json. Change values there first, then here. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..700,0..100,0..1&family=Anek+Latin:wght@300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400..800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css'; /* shadcn custom variants (data-open etc.) used by generated components */
@@ -11,92 +11,99 @@
 
 :root {
   /* surfaces */
-  --background: #faf8f4; /* surface */
-  --card: #ffffff; /* surface-raised */
-  --popover: #ffffff;
-  --muted: #f2ede3; /* surface-sunken */
-  --sidebar: #f2ede3;
+  --background: #fff8ec; /* surface: haldi cream */
+  --card: #fffdf8; /* surface-raised */
+  --popover: #fffdf8;
+  --muted: #fdf1dc; /* surface-sunken: paper */
   /* text */
-  --foreground: #17140f; /* ink */
-  --card-foreground: #17140f;
-  --popover-foreground: #17140f;
-  --muted-foreground: #625a4e; /* ink-muted */
-  --subtle-foreground: #8a8070; /* ink-subtle: icons, placeholders only */
-  --sidebar-foreground: #17140f;
+  --foreground: #2a1a14; /* ink */
+  --card-foreground: #2a1a14;
+  --popover-foreground: #2a1a14;
+  --muted-foreground: #7a6256; /* ink-muted: 5:1 or better on every surface */
+  --subtle-foreground: #9a8478; /* ink-subtle: icons, placeholders only */
   /* actions */
-  --primary: #17140f;
-  --primary-hover: #2e2820;
-  --primary-foreground: #faf8f4;
-  --secondary: #f5eddc; /* gold-soft */
-  --secondary-foreground: #17140f;
-  --accent: #f2ede3; /* hover fill */
-  --accent-foreground: #17140f;
-  /* signature */
-  --gold: #7a5c22;
-  --gold-soft: #f5eddc;
+  --primary: #6b1426; /* maroon */
+  --primary-hover: #4a0d1a;
+  --primary-foreground: #fff8ec;
+  --secondary: #fff0cc; /* gold-soft */
+  --secondary-foreground: #2a1a14;
+  --accent: #fdf1dc; /* hover fill */
+  --accent-foreground: #2a1a14;
+  /* signature: deep marigold (text-safe, 5.5:1 on cream) and the bright marigold for fills on maroon */
+  --gold: #9a5200;
+  --gold-soft: #fff0cc;
+  --marigold: #f4a51c;
   /* status */
-  --success: #1b6670;
-  --success-soft: #e3f1f2;
-  --warning: #a3470f;
-  --warning-soft: #fceadb;
-  --danger: #a8233a;
-  --danger-soft: #fbe5e9;
-  --destructive: #a8233a;
+  --success: #2f6b4f; /* leaf */
+  --success-soft: #e2f0e7;
+  --warning: #a3470f; /* saffron */
+  --warning-soft: #fde9d6;
+  --danger: #b3261e;
+  --danger-soft: #fde4e1;
+  --destructive: #b3261e;
   /* lines */
-  --border: #e7e0d2;
-  --input: #8c8272; /* border-control */
-  --ring: #7a5c22; /* focus-ring */
-  --sidebar-border: #e7e0d2;
-  --sidebar-primary: #17140f;
-  --sidebar-primary-foreground: #faf8f4;
-  --sidebar-accent: #f5eddc;
-  --sidebar-accent-foreground: #17140f;
-  --sidebar-ring: #7a5c22;
+  --border: #f0dfc4;
+  --input: #95806b; /* border-control: 3.5:1 on cream and raised */
+  --ring: #9a5200; /* focus-ring */
+  /* the maroon sidebar */
+  --sidebar: #5a1020;
+  --sidebar-foreground: #fff8ec;
+  --sidebar-muted: #e6c7ad;
+  --sidebar-hover: #6e1a2c;
+  --sidebar-border: #4a0d1a;
+  --sidebar-primary: #f4a51c;
+  --sidebar-primary-foreground: #4a0d1a;
+  --sidebar-accent: #f4a51c; /* the active item: a marigold pill */
+  --sidebar-accent-foreground: #4a0d1a;
+  --sidebar-ring: #f4a51c;
   /* shape & depth */
-  --radius: 10px;
-  --shadow-overlay: 0 16px 40px -12px rgba(23, 20, 15, 0.22), 0 2px 6px rgba(23, 20, 15, 0.06);
-  --shadow-sticky: 0 1px 0 rgba(23, 20, 15, 0.08);
+  --radius: 14px;
+  --shadow-overlay: 0 18px 40px -16px rgba(107, 20, 38, 0.38), 0 2px 6px rgba(42, 26, 20, 0.06);
+  --shadow-sticky: 0 1px 0 rgba(107, 20, 38, 0.1);
 }
 
 .dark {
-  --background: #12100c;
-  --card: #1b1814;
-  --popover: #1b1814;
-  --muted: #0c0a08;
-  --sidebar: #0c0a08;
-  --foreground: #f3ecdd;
-  --card-foreground: #f3ecdd;
-  --popover-foreground: #f3ecdd;
-  --muted-foreground: #ada393;
-  --subtle-foreground: #8a8070;
-  --sidebar-foreground: #f3ecdd;
-  --primary: #f3ecdd;
-  --primary-hover: #ffffff;
-  --primary-foreground: #17140f;
-  --secondary: #2a2317;
-  --secondary-foreground: #f3ecdd;
-  --accent: #0c0a08;
-  --accent-foreground: #f3ecdd;
-  --gold: #d4b26a;
-  --gold-soft: #2a2317;
-  --success: #7cc7ce;
-  --success-soft: #12292b;
-  --warning: #f0a46b;
-  --warning-soft: #33200f;
-  --danger: #f2899b;
-  --danger-soft: #34141b;
-  --destructive: #f2899b;
-  --border: #2c261e;
-  --input: #7a7062;
-  --ring: #d4b26a;
-  --sidebar-border: #2c261e;
-  --sidebar-primary: #f3ecdd;
-  --sidebar-primary-foreground: #17140f;
-  --sidebar-accent: #2a2317;
-  --sidebar-accent-foreground: #f3ecdd;
-  --sidebar-ring: #d4b26a;
-  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(243, 236, 221, 0.05);
-  --shadow-sticky: 0 1px 0 rgba(243, 236, 221, 0.07);
+  --background: #1a0d10;
+  --card: #241418;
+  --popover: #241418;
+  --muted: #13090b;
+  --foreground: #fbeedd;
+  --card-foreground: #fbeedd;
+  --popover-foreground: #fbeedd;
+  --muted-foreground: #cdb2a2;
+  --subtle-foreground: #95806b;
+  --primary: #f4a51c;
+  --primary-hover: #f7b84a;
+  --primary-foreground: #2a0a12;
+  --secondary: #3a2410;
+  --secondary-foreground: #fbeedd;
+  --accent: #13090b;
+  --accent-foreground: #fbeedd;
+  --gold: #f4b23f;
+  --gold-soft: #3a2410;
+  --marigold: #f4a51c;
+  --success: #74c9a0;
+  --success-soft: #12291e;
+  --warning: #f5a96b;
+  --warning-soft: #351c0c;
+  --danger: #ff8a80;
+  --danger-soft: #3a1512;
+  --destructive: #ff8a80;
+  --border: #3a2226;
+  --input: #8f766a;
+  --ring: #f4b23f;
+  --sidebar: #2a0a12;
+  --sidebar-foreground: #fbeedd;
+  --sidebar-muted: #d9b9a4;
+  --sidebar-hover: #3a1420;
+  --sidebar-border: #3a2226;
+  --sidebar-primary: #f4a51c;
+  --sidebar-primary-foreground: #2a0a12;
+  --sidebar-accent: #f4a51c;
+  --sidebar-accent-foreground: #2a0a12;
+  --sidebar-ring: #f4a51c;
+  --shadow-overlay: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(251, 238, 221, 0.05);
+  --shadow-sticky: 0 1px 0 rgba(251, 238, 221, 0.07);
 }
 
 @theme inline {
@@ -118,6 +125,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-marigold: var(--marigold);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -130,6 +138,8 @@
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
@@ -137,11 +147,11 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: 'Anek Latin', 'Anek Tamil', system-ui, sans-serif;
-  --font-display: 'Fraunces', 'Noto Serif Tamil', Georgia, serif;
+  --font-sans: 'Manrope', 'Anek Tamil', system-ui, sans-serif;
+  --font-display: 'DM Serif Display', 'Noto Serif Tamil', Georgia, serif;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
   --radius-lg: 16px;
 
   --shadow-overlay: var(--shadow-overlay);
@@ -166,14 +176,13 @@
   body {
     @apply bg-background font-sans text-[15px] leading-[22px] text-foreground antialiased;
   }
-  .font-display {
-    font-variation-settings:
-      'SOFT' 30,
-      'WONK' 0;
-  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* Inside the maroon sidebar the focus ring is bright marigold, so it shows against the ground. */
+  [data-sidebar] {
+    --ring: var(--sidebar-ring);
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -190,7 +199,7 @@
   font-family: var(--font-display);
   font-size: 44px;
   line-height: 48px;
-  font-weight: 380;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 @utility text-headline {
@@ -204,8 +213,8 @@
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 28px;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
 }
 @utility text-heading {
   font-size: 17px;
