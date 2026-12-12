@@ -104,7 +104,11 @@ export const reorderItems = (categoryId: string, ids: string[]) =>
   call(`/inventory/categories/${categoryId}/items/order`, z.undefined(), 'PUT', { ids });
 
 // Photos: presigned PUT → straight to storage → the server checks it → attach.
-export async function uploadPhoto(itemId: string, photo: Blob) {
+/**
+ * Steps 1–2: a presigned PUT, the upload, and the server's check. Returns the checked file's id.
+ * Safe to run for several photos at once; attaching (step 3) is done one at a time, in order.
+ */
+export async function preparePhoto(itemId: string, photo: Blob): Promise<string> {
   const upload = await call(
     `/inventory/items/${itemId}/photos/uploads`,
     dataOf(uploadSchema),
@@ -120,7 +124,7 @@ export async function uploadPhoto(itemId: string, photo: Blob) {
     dataOf(uploadedFileSchema),
     'POST',
   );
-  return attachPhoto(itemId, checked.id);
+  return checked.id;
 }
 /** Also Undo of a removal: the file is kept for 7 days. */
 export const attachPhoto = (itemId: string, fileId: string) =>

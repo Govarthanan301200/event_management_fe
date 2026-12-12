@@ -12,7 +12,7 @@ import { useItemView } from '../hooks/use-item-view';
 import { canReorder, isFiltered } from '../lib/item-view';
 import { ConfirmDeleteDialog } from './confirm-delete-dialog';
 import { ItemFilters } from './item-filters';
-import { ItemRow } from './item-row';
+import { ItemCard } from './item-card';
 import { ItemSheet } from './item-sheet';
 import { EmptyState, ListSkeleton, LoadError } from './list-states';
 
@@ -20,6 +20,9 @@ import { EmptyState, ListSkeleton, LoadError } from './list-states';
  * S16 Inventory items (spec §16): photo, name, category, unit, rate and visibility, with an edit
  * panel for every field and the photos. Hidden items never reach planners.
  */
+/** Cards wrap at 14rem or wider: one column on phones, up to five on a wide screen. */
+const ITEM_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4';
+
 export function ItemsPage() {
   const itemView = useItemView();
   const { filter, view } = itemView;
@@ -49,7 +52,15 @@ export function ItemsPage() {
   };
 
   let body;
-  if (items.isPending) body = <ListSkeleton label="Loading items" rows={6} rowClassName="h-16" />;
+  if (items.isPending)
+    body = (
+      <ListSkeleton
+        label="Loading items"
+        rows={8}
+        className={ITEM_GRID}
+        rowClassName="h-auto aspect-4/5"
+      />
+    );
   else if (items.isError) {
     body = <LoadError message="Couldn't load the items." onRetry={() => void items.refetch()} />;
   } else if (items.data.length === 0 && isFiltered(filter)) {
@@ -75,12 +86,9 @@ export function ItemsPage() {
     const list = items.data;
     const ids = list.map((item) => item.id);
     const rows = (
-      <ul
-        aria-label="Inventory items"
-        className="divide-y divide-border rounded-md border border-border bg-card"
-      >
+      <ul aria-label="Inventory items" className={ITEM_GRID}>
         {list.map((item, index) => (
-          <ItemRow
+          <ItemCard
             key={item.id}
             item={item}
             sortable={sortable}
@@ -105,14 +113,14 @@ export function ItemsPage() {
               ...(sortable
                 ? [
                     {
-                      label: 'Move up',
+                      label: 'Move earlier',
                       disabled: !online || index === 0,
                       onSelect: () => {
                         reorder.mutate(moveBy(ids, item.id, -1));
                       },
                     },
                     {
-                      label: 'Move down',
+                      label: 'Move later',
                       disabled: !online || index === list.length - 1,
                       onSelect: () => {
                         reorder.mutate(moveBy(ids, item.id, 1));
@@ -136,6 +144,7 @@ export function ItemsPage() {
     body = sortable ? (
       <SortableList
         ids={ids}
+        layout="grid"
         nameOf={(id) => list.find((item) => item.id === id)?.name ?? 'item'}
         onMove={(id, overId) => {
           reorder.mutate(moveTo(ids, id, overId));

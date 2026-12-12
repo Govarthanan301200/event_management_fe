@@ -3,12 +3,23 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-type ListSkeletonProps = { label: string; rows?: number; rowClassName?: string };
+type ListSkeletonProps = {
+  label: string;
+  rows?: number;
+  rowClassName?: string;
+  /** The container's layout, e.g. the items grid; a stacked list by default. */
+  className?: string;
+};
 
 /** Skeleton rows, never a spinner (design system). */
-export function ListSkeleton({ label, rows = 5, rowClassName = 'h-11' }: ListSkeletonProps) {
+export function ListSkeleton({
+  label,
+  rows = 5,
+  rowClassName = 'h-11',
+  className,
+}: ListSkeletonProps) {
   return (
-    <div aria-busy="true" aria-label={label} className="flex flex-col gap-2">
+    <div aria-busy="true" aria-label={label} className={cn('flex flex-col gap-2', className)}>
       {Array.from({ length: rows }, (_, index) => (
         <Skeleton key={index} className={cn('w-full', rowClassName)} />
       ))}
