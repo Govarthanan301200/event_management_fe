@@ -21,6 +21,7 @@ const photo: CatalogueCategory = {
   parameters: ['pax', 'hours'],
   paxPrefill: false,
   sizeLabels: [],
+  icon: 'camera',
   archivedAt: null,
   services: [drone],
 };

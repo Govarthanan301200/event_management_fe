@@ -23,6 +23,7 @@ type CategoryRecord = {
   parameters: ParameterKey[];
   paxPrefill: boolean;
   sizeLabels: string[];
+  icon: string;
   archivedAt: string | null;
 };
 
@@ -40,6 +41,7 @@ export function createCatalogueServer(options: { canReset?: boolean } = {}) {
       parameters: ['pax', 'hours'],
       paxPrefill: false,
       sizeLabels: [],
+      icon: 'camera',
       archivedAt: null,
     },
     {
@@ -49,6 +51,7 @@ export function createCatalogueServer(options: { canReset?: boolean } = {}) {
       parameters: ['size'],
       paxPrefill: false,
       sizeLabels: ['Stage', 'Hall', 'Lawn'],
+      icon: 'flower',
       archivedAt: null,
     },
     {
@@ -58,6 +61,7 @@ export function createCatalogueServer(options: { canReset?: boolean } = {}) {
       parameters: ['pax'],
       paxPrefill: false,
       sizeLabels: [],
+      icon: 'legal',
       archivedAt: ARCHIVED,
     },
   ];
@@ -193,9 +197,33 @@ export function createCatalogueServer(options: { canReset?: boolean } = {}) {
         ...('name' in body ? { name: body.name } : {}),
         ...('parameters' in body ? { parameters: body.parameters } : {}),
         ...('paxPrefill' in body ? { paxPrefill: body.paxPrefill } : {}),
+        ...('icon' in body ? { icon: body.icon } : {}),
         archivedAt: archive(body.archived, category.archivedAt),
       });
       return HttpResponse.json({ data: category });
+    }),
+    http.post(`${API}/catalogue/categories`, async ({ request }) => {
+      const body = (await record(request)) as Pick<CategoryRecord, 'name' | 'icon' | 'parameters'>;
+      const category: CategoryRecord = {
+        id: `c-new-${categories.length}`,
+        name: body.name,
+        sortOrder: categories.length,
+        parameters: body.parameters,
+        paxPrefill: false,
+        sizeLabels: [],
+        icon: body.icon,
+        archivedAt: null,
+      };
+      categories.push(category);
+      return HttpResponse.json({ data: category }, { status: 201 });
+    }),
+    http.put(`${API}/catalogue/categories/order`, async ({ request }) => {
+      const body = (await record(request)) as { ids: string[] };
+      body.ids.forEach((id, index) => {
+        const category = categories.find((item) => item.id === id);
+        if (category) category.sortOrder = index;
+      });
+      return new HttpResponse(null, { status: 204 });
     }),
     http.post(`${API}/catalogue/categories/:id/services`, async ({ request, params }) => {
       const body = (await record(request)) as Omit<

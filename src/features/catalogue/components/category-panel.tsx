@@ -7,22 +7,25 @@ import { useReorderCategories, useUpdateCategory } from '../hooks/use-catalogue'
 import { archiveWithUndo } from '@/lib/archive-with-undo';
 import { moveBy, withArchivedLast } from '@/lib/order';
 import type { ServiceDialogMode } from '../lib/service-form';
+import { categoryIcon } from '../lib/category-icons';
+import { serviceCountLabel } from '../lib/category-search';
+import { CategoryIconBadge } from './category-icon-badge';
 import { CategorySettings } from './category-settings';
-import { NameDialog } from '@/components/shared/name-dialog';
+import { EditCategoryDialog } from './edit-category-dialog';
 import { RowMenu } from '@/components/shared/row-menu';
 import { ServiceDialog } from './service-dialog';
 import { ServiceTable } from './service-table';
 
 type CategoryPanelProps = {
   category: CatalogueCategory;
-  /** Every category, in order (for Move up / down and "move service to"). */
+  /** Every category, in order (for Move earlier / later and "move service to"). */
   categories: CatalogueCategory[];
 };
 
-/** S2 right pane: one category's rules and services. "Add service" is the view's primary action. */
+/** S2 opened category: its icon, rules and services. "Add service" is the view's primary action. */
 export function CategoryPanel({ category, categories }: CategoryPanelProps) {
   const [serviceDialog, setServiceDialog] = useState<ServiceDialogMode | null>(null);
-  const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const update = useUpdateCategory();
   const reorder = useReorderCategories();
   const active = categories.filter((item) => !item.archivedAt);
@@ -43,36 +46,54 @@ export function CategoryPanel({ category, categories }: CategoryPanelProps) {
   return (
     <section aria-labelledby="category-heading" className="flex min-w-0 flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <h2 id="category-heading" className="truncate text-heading">
-            {category.name}
-          </h2>
-          {archived ? (
-            <span className="rounded-sm bg-muted px-2 py-0.5 text-caption font-medium text-muted-foreground">
-              Archived
-            </span>
-          ) : null}
+        <div className="flex min-w-0 items-center gap-4">
+          <button
+            type="button"
+            aria-label={`Change icon for ${category.name} (now ${categoryIcon(category.icon).label})`}
+            title="Change icon"
+            onClick={() => {
+              setEditing(true);
+            }}
+            className="shrink-0 rounded-md transition-opacity duration-120 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <CategoryIconBadge icon={category.icon} size="lg" />
+          </button>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <h2 id="category-heading" className="text-title-serif break-words">
+                {category.name}
+              </h2>
+              {archived ? (
+                <span className="rounded-sm bg-muted px-2 py-0.5 text-caption font-medium text-muted-foreground">
+                  Archived
+                </span>
+              ) : null}
+            </div>
+            <p className="text-label text-muted-foreground">{serviceCountLabel(category)}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
           <RowMenu
             label={`Actions for ${category.name}`}
             items={[
               {
-                label: 'Rename category',
+                label: 'Edit name and icon',
                 onSelect: () => {
-                  setRenaming(true);
+                  setEditing(true);
                 },
               },
               ...(archived
                 ? []
                 : [
                     {
-                      label: 'Move up',
+                      label: 'Move earlier',
                       disabled: index <= 0,
                       onSelect: () => {
                         move(-1);
                       },
                     },
                     {
-                      label: 'Move down',
+                      label: 'Move later',
                       disabled: index === active.length - 1,
                       onSelect: () => {
                         move(1);
@@ -88,20 +109,20 @@ export function CategoryPanel({ category, categories }: CategoryPanelProps) {
                   ]),
             ]}
           />
+          {archived ? (
+            <Button onClick={restore} disabled={update.isPending}>
+              Restore category
+            </Button>
+          ) : (
+            <Button
+              onClick={() => {
+                setServiceDialog({ kind: 'add', category });
+              }}
+            >
+              Add service
+            </Button>
+          )}
         </div>
-        {archived ? (
-          <Button onClick={restore} disabled={update.isPending}>
-            Restore category
-          </Button>
-        ) : (
-          <Button
-            onClick={() => {
-              setServiceDialog({ kind: 'add', category });
-            }}
-          >
-            Add service
-          </Button>
-        )}
       </header>
 
       {archived ? (
@@ -129,17 +150,7 @@ export function CategoryPanel({ category, categories }: CategoryPanelProps) {
           setServiceDialog(null);
         }}
       />
-      <NameDialog
-        open={renaming}
-        onOpenChange={setRenaming}
-        title="Rename category"
-        label="Category name"
-        initialName={category.name}
-        maxLength={120}
-        submitLabel="Rename"
-        pendingLabel="Renaming…"
-        onSubmit={(name) => update.mutateAsync({ id: category.id, change: { name } })}
-      />
+      <EditCategoryDialog category={category} open={editing} onOpenChange={setEditing} />
     </section>
   );
 }

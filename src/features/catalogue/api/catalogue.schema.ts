@@ -17,6 +17,39 @@ export const PARAMETER_LABEL: Record<ParameterKey, string> = {
 
 export const MAX_SIZE_LABELS = 10;
 
+/**
+ * Category icon keys, in picker order (user request 2026-12-13; mirrors the backend's
+ * CATEGORY_ICONS). `lib/category-icons.ts` draws each one.
+ */
+export const CATEGORY_ICON_KEYS = [
+  'venue',
+  'tent',
+  'bed',
+  'food',
+  'cake',
+  'drinks',
+  'flower',
+  'lamp',
+  'camera',
+  'video',
+  'makeup',
+  'attire',
+  'jewellery',
+  'hospitality',
+  'people',
+  'transport',
+  'music',
+  'mic',
+  'art',
+  'sound',
+  'legal',
+  'gift',
+  'invite',
+  'general',
+] as const;
+export type CategoryIconKey = (typeof CATEGORY_ICON_KEYS)[number];
+export const DEFAULT_CATEGORY_ICON: CategoryIconKey = 'general';
+
 export const serviceSchema = z.object({
   id: z.string(),
   categoryId: z.string(),
@@ -40,6 +73,11 @@ export const categorySchema = z.object({
   parameters: z.array(parameterKeySchema),
   paxPrefill: z.boolean(),
   sizeLabels: z.array(z.string()),
+  /**
+   * A CATEGORY_ICON_KEYS key; an unknown one is drawn as `general`. Missing (a backend from
+   * before migration 0012) reads as `general` too.
+   */
+  icon: z.string().default(DEFAULT_CATEGORY_ICON),
   archivedAt: z.coerce.date().nullable(),
 });
 export type Category = z.infer<typeof categorySchema>;
@@ -67,9 +105,19 @@ const parameterList = z.array(parameterKeySchema).min(1, 'Choose at least one pa
 export const nameFormSchema = z.object({ name: name(120) });
 export type NameForm = z.infer<typeof nameFormSchema>;
 
+export const categoryEditFormSchema = z.object({
+  name: name(120),
+  icon: z.enum(CATEGORY_ICON_KEYS),
+});
+export type CategoryEditForm = z.infer<typeof categoryEditFormSchema>;
+
 export const functionTypeFormSchema = z.object({ name: name(80) });
 
-export const categoryFormSchema = z.object({ name: name(120), parameters: parameterList });
+export const categoryFormSchema = z.object({
+  name: name(120),
+  icon: z.enum(CATEGORY_ICON_KEYS),
+  parameters: parameterList,
+});
 export type CategoryForm = z.infer<typeof categoryFormSchema>;
 
 export const serviceFormSchema = z

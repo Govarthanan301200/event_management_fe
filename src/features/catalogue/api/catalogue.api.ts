@@ -7,6 +7,7 @@ import {
   categorySchema,
   functionTypeSchema,
   serviceSchema,
+  type CategoryIconKey,
   type ParameterKey,
 } from './catalogue.schema';
 
@@ -52,10 +53,15 @@ export type CategoryChange = Partial<{
   parameters: ParameterKey[];
   paxPrefill: boolean;
   sizeLabels: string[];
+  icon: CategoryIconKey;
   archived: boolean;
 }>;
 
-export function createCategory(body: { name: string; parameters: ParameterKey[] }) {
+export function createCategory(body: {
+  name: string;
+  icon: CategoryIconKey;
+  parameters: ParameterKey[];
+}) {
   return send('/api/v1/catalogue/categories', dataOf(categorySchema), 'POST', body);
 }
 
