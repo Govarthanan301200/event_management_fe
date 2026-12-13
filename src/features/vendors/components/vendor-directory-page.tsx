@@ -6,14 +6,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { catalogueOptions } from '@/features/catalogue';
 import { useDirectoryFilter } from '../hooks/use-directory-filter';
 import { useVendorFacets } from '../hooks/use-vendors';
-import { categoryEntries, serviceChips } from '../lib/directory';
+import { categoryTiles, serviceChips } from '../lib/directory';
 import { DirectoryEmpty } from './directory-empty';
 import { ServiceFilterChips } from './service-filter-chips';
-import { VendorList } from './vendor-list';
-import { VendorScopeNav } from './vendor-scope-nav';
+import { VendorCards } from './vendor-cards';
+import { VendorCategoryGrid } from './vendor-category-grid';
+import { VendorListView } from './vendor-list-view';
 import { VendorSearch } from './vendor-search';
 
-/** S3 Vendor directory (spec §9). */
+/**
+ * S3 Vendor directory (spec §9; vendors redesign, user choice 2026-12-13): category tiles that
+ * open a list of vendor cards, like the Services page. Searching from the tiles looks through
+ * every active vendor; searching in a list looks within it.
+ */
 export function VendorDirectoryPage() {
   const catalogue = useQuery(catalogueOptions());
   const facets = useVendorFacets();
@@ -39,72 +44,82 @@ export function VendorDirectoryPage() {
 
   if (facets.data.total === 0 && facets.data.archived === 0) return <FirstVendor />;
 
-  const { scope } = directory;
-  const categories = categoryEntries(catalogue.data, facets.data);
+  const { scope, filter } = directory;
+  const tiles = categoryTiles(catalogue.data, facets.data);
   const category =
-    scope.kind === 'category'
-      ? categories.find((entry) => entry.id === scope.categoryId)
-      : undefined;
+    scope.kind === 'category' ? tiles.find((tile) => tile.id === scope.categoryId) : undefined;
   const chips = category
     ? serviceChips(catalogue.data, facets.data, category.id, directory.serviceId)
     : [];
   const service = chips.find((chip) => chip.id === directory.serviceId);
-  const title = scope.kind === 'archived' ? 'Archived vendors' : (category?.name ?? 'All vendors');
+  const empty = (
+    <DirectoryEmpty
+      search={filter.q}
+      serviceName={service?.name}
+      serviceId={service?.id}
+      categoryName={category?.name}
+      archived={scope.kind === 'archived'}
+      onClearSearch={() => {
+        directory.setSearch('');
+      }}
+    />
+  );
+  const cards = <VendorCards filter={filter} from={directory.search} empty={empty} />;
 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-headline">Vendors</h1>
-        <Button asChild className="h-10 px-4">
-          <Link to="/vendors/new">
-            <Plus strokeWidth={1.5} aria-hidden="true" />
-            Add vendor
-          </Link>
-        </Button>
-      </header>
-      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        <VendorScopeNav
-          categories={categories}
-          total={facets.data.total}
-          archived={facets.data.archived}
-          scope={scope}
-          onAll={directory.selectAll}
-          onCategory={directory.selectCategory}
-          onArchived={directory.selectArchived}
-        />
-        <section aria-labelledby="directory-title" className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="directory-title" className="text-heading">
-              {title}
-            </h2>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:flex-nowrap">
+          <div className="w-full sm:w-72">
             <VendorSearch value={directory.q} onSearch={directory.setSearch} />
           </div>
-          {category ? (
-            <ServiceFilterChips
-              total={category.count}
-              chips={chips}
-              selectedId={directory.serviceId}
-              onSelect={directory.selectService}
-            />
-          ) : null}
-          <VendorList
-            filter={directory.filter}
-            from={directory.search}
-            empty={
-              <DirectoryEmpty
-                search={directory.filter.q}
-                serviceName={service?.name}
-                serviceId={service?.id}
-                categoryName={category?.name}
-                archived={scope.kind === 'archived'}
-                onClearSearch={() => {
-                  directory.setSearch('');
-                }}
-              />
-            }
+          <Button asChild className="ml-auto h-10 px-4">
+            <Link to="/vendors/new">
+              <Plus strokeWidth={1.5} aria-hidden="true" />
+              Add vendor
+            </Link>
+          </Button>
+        </div>
+      </header>
+      {scope.kind === 'grid' ? (
+        filter.q ? (
+          <section aria-labelledby="search-title" className="flex flex-col gap-4">
+            <h2 id="search-title" className="text-heading">
+              Vendors matching “{filter.q}”
+            </h2>
+            {cards}
+          </section>
+        ) : (
+          <VendorCategoryGrid
+            tiles={tiles}
+            total={facets.data.total}
+            archived={facets.data.archived}
+            onOpen={directory.open}
           />
-        </section>
-      </div>
+        )
+      ) : (
+        <VendorListView
+          scope={scope}
+          tiles={tiles}
+          total={facets.data.total}
+          archived={facets.data.archived}
+          onBack={directory.close}
+          onSwitch={directory.switchTo}
+          filters={
+            category ? (
+              <ServiceFilterChips
+                total={category.count}
+                chips={chips}
+                selectedId={directory.serviceId}
+                onSelect={directory.selectService}
+              />
+            ) : null
+          }
+        >
+          {cards}
+        </VendorListView>
+      )}
     </div>
   );
 }
@@ -134,16 +149,10 @@ function DirectorySkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading vendors" className="flex flex-col gap-6">
       <Skeleton className="h-9 w-40" />
-      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="hidden flex-col gap-2 lg:flex">
-          {['a', 'b', 'c', 'd', 'e', 'f'].map((key) => (
-            <Skeleton key={key} className="h-8 w-full" />
-          ))}
-        </div>
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-64 w-full rounded-md" />
-        </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] sm:gap-4">
+        {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((key) => (
+          <Skeleton key={key} className="h-40 w-full rounded-md sm:h-44" />
+        ))}
       </div>
     </div>
   );

@@ -26,6 +26,13 @@ export function SearchField({ id, label, placeholder, value, onSearch }: SearchF
   const [seen, setSeen] = useState(value);
   const [sent, setSent] = useState(value);
   const timer = useRef<number | undefined>(undefined);
+  // The newest onSearch. A paused search fires after later renders; calling the onSearch of the
+  // keystroke's render would apply it to the URL of that moment and undo a navigation made
+  // meanwhile (Vendors: typing, then "All categories" within the pause, bounced back).
+  const latestOnSearch = useRef(onSearch);
+  useEffect(() => {
+    latestOnSearch.current = onSearch;
+  });
 
   // Adjusting state to a prop during render (React docs), not in an effect: when the URL
   // changes to something this box didn't send, show it.
@@ -37,7 +44,7 @@ export function SearchField({ id, label, placeholder, value, onSearch }: SearchF
   const send = (next: string) => {
     window.clearTimeout(timer.current);
     setSent(next);
-    onSearch(next);
+    latestOnSearch.current(next);
   };
 
   // The debounce timer is an external system: clear it if the field unmounts mid-pause.

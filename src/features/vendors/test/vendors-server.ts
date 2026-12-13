@@ -10,6 +10,7 @@ type ServiceRecord = { id: string; name: string; archivedAt: string | null };
 type CategoryRecord = {
   id: string;
   name: string;
+  icon: string;
   archivedAt: string | null;
   services: ServiceRecord[];
 };
@@ -32,6 +33,8 @@ type VendorRecord = {
   archivedAt: string | null;
   contacts: { id: string; name: string; role: string | null; phone: string }[];
   services: LinkRecord[];
+  /** The S3 card's count only; the profile's stays 0 so its delete flows keep working. */
+  usedInEvents?: number;
 };
 
 export type Recorded = { method: string; path: string; body: unknown };
@@ -40,6 +43,7 @@ const catalogue: CategoryRecord[] = [
   {
     id: 'c-ent',
     name: 'Entertainment',
+    icon: 'music',
     archivedAt: null,
     services: [
       { id: 's-dj', name: 'DJ / VDJ', archivedAt: null },
@@ -51,12 +55,14 @@ const catalogue: CategoryRecord[] = [
   {
     id: 'c-photo',
     name: 'Photography and Videography',
+    icon: 'camera',
     archivedAt: null,
     services: [{ id: 's-candid', name: 'Candid Photography', archivedAt: null }],
   },
   {
     id: 'c-tech',
     name: 'Technicals and Special Effects',
+    icon: 'sound',
     archivedAt: null,
     services: [{ id: 's-sound', name: 'Sound System', archivedAt: ARCHIVED }],
   },
@@ -89,6 +95,7 @@ function seedVendors(): VendorRecord[] {
       city: 'Chennai',
       portfolioUrl: 'https://instagram.com/beatrepublic',
       notes: 'Reliable, brings own sound.',
+      usedInEvents: 6,
       contacts: [{ id: 'k-1', name: 'Karthik', role: 'Sound engineer', phone: '98410 00000' }],
       services: [
         link('s-dj', { rateAmount: 8000, rateBasis: 'hours', rateNote: 'Min 3 hrs' }),
@@ -169,6 +176,7 @@ export function createVendorsServer(options: { empty?: boolean } = {}) {
     phone: vendor.phone,
     city: vendor.city,
     archivedAt: vendor.archivedAt,
+    usedInEvents: vendor.usedInEvents ?? 0,
     services: vendor.services
       .filter((entry) => isActive(entry.serviceId))
       .flatMap((entry) => {
@@ -242,6 +250,7 @@ export function createVendorsServer(options: { empty?: boolean } = {}) {
             id: category.id,
             name: category.name,
             sortOrder: categoryIndex,
+            icon: category.icon,
             parameters: ['hours'],
             paxPrefill: false,
             sizeLabels: [],
@@ -271,10 +280,18 @@ export function createVendorsServer(options: { empty?: boolean } = {}) {
           total: active.length,
           archived: vendors.length - active.length,
           categories: catalogue
-            .map((category) => ({
-              categoryId: category.id,
-              count: count((_s, c) => c === category.id),
-            }))
+            .map((category) => {
+              const offering = active
+                .filter((vendor) => offersIn(vendor, (_s, c) => c === category.id))
+                .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+              return {
+                categoryId: category.id,
+                count: offering.length,
+                sample: offering
+                  .slice(0, 3)
+                  .map((vendor) => ({ id: vendor.id, name: vendor.name })),
+              };
+            })
             .filter((entry) => entry.count > 0),
           services: catalogue
             .flatMap((category) => category.services)

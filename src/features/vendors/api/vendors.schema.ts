@@ -24,6 +24,8 @@ export const vendorSummarySchema = z.object({
   city: z.string().nullable(),
   archivedAt: z.coerce.date().nullable(),
   services: z.array(z.object({ id: z.string(), name: z.string(), categoryId: z.string() })),
+  /** Distinct events using the vendor. Missing (an older backend) reads as 0. */
+  usedInEvents: z.number().int().default(0),
 });
 export type VendorSummary = z.infer<typeof vendorSummarySchema>;
 
@@ -35,7 +37,14 @@ export const vendorPageSchema = z.object({
 export const vendorFacetsSchema = z.object({
   total: z.number().int(),
   archived: z.number().int(),
-  categories: z.array(z.object({ categoryId: z.string(), count: z.number().int() })),
+  categories: z.array(
+    z.object({
+      categoryId: z.string(),
+      count: z.number().int(),
+      /** Up to 3 of the category's vendors, by name: the tile shows their initials. */
+      sample: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+    }),
+  ),
   services: z.array(z.object({ serviceId: z.string(), count: z.number().int() })),
 });
 export type VendorFacets = z.infer<typeof vendorFacetsSchema>;
