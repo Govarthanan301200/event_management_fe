@@ -95,6 +95,7 @@ Build on shadcn/ui; restyle through tokens, not per-component overrides.
 - Use Lucide icons (shadcn's default) at a 1.5px stroke: 16px in tables and chips, 20px in buttons and nav, 24px on mobile actions.
 - Icons are `ink-muted` at rest and `ink` when active; use `danger` only beside a danger word.
 - There's no emoji, and no filled or duotone icons.
+- **Category icons** (Services, user choice 2026-12-13) are the one coloured exception: the Lucide icon in `gold` on a `gold-soft` square (`radius-md`; 48px on tiles, 64px in the category header, 36px in the switch strip). The category's name always sits beside it, so the icon is decorative. Planners choose from a fixed set of 24 in a radio-group picker; the chosen tile gets a 1.5px `gold` edge and a check.
 - The product has no logo yet. Set the product name in `title-serif`. On S1, show the planner company's own logo, or its initials in `gold` DM Serif Display as a monogram.
 
 ## Accessibility

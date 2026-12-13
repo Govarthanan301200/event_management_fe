@@ -29,25 +29,130 @@ function start(options: { canReset?: boolean; path?: string } = {}) {
   return backend;
 }
 
+const PHOTO = '/settings/catalogue?category=c-photo';
+
 const servicesTable = () => screen.getByRole('table');
 const rowFor = (name: RegExp) => within(servicesTable()).getByRole('row', { name });
 
 describe('S2 service catalogue', () => {
-  it('lists categories with active-service counts and opens the first one', async () => {
+  it('shows every active category as a tile with its count, and archived ones folded away', async () => {
     start();
+    const grid = await screen.findByRole('list', { name: 'Categories' });
+    expect(
+      within(grid).getByRole('button', {
+        name: /photography and videography\s*3 services · 1 hidden/i,
+      }),
+    ).toBeInTheDocument();
+    expect(within(grid).getByRole('button', { name: /^decor\s*1 service/i })).toBeInTheDocument();
+    expect(within(grid).getByRole('button', { name: 'Reorder Decor' })).toBeInTheDocument();
+    expect(within(grid).queryByRole('button', { name: /legal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /archived categories \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/2 categories · 4 services/)).toBeInTheDocument();
+  });
+
+  it('opens a category from its tile, switches with the icon strip, and goes back to the grid', async () => {
+    const user = userEvent.setup();
+    start();
+    await user.click(await screen.findByRole('button', { name: /^decor\s*1 service/i }));
+    expect(await screen.findByRole('heading', { name: 'Decor' })).toBeInTheDocument();
+
+    const strip = screen.getByRole('navigation', { name: 'Switch category' });
+    expect(within(strip).getByRole('button', { name: 'Decor' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await user.click(within(strip).getByRole('button', { name: 'Photography and Videography' }));
     expect(
       await screen.findByRole('heading', { name: 'Photography and Videography' }),
     ).toBeInTheDocument();
-    const rail = screen.getByRole('navigation', { name: 'Categories' });
+
+    await user.click(screen.getByRole('button', { name: 'All categories' }));
+    expect(await screen.findByRole('list', { name: 'Categories' })).toBeInTheDocument();
+  });
+
+  it('finds a category by a service name and says when nothing matches', async () => {
+    const user = userEvent.setup();
+    start();
+    const search = await screen.findByRole('searchbox', { name: 'Search services' });
+    await user.type(search, 'drone');
+    // The shared SearchField sends the search after a short pause.
+    const results = await screen.findByRole('list', { name: 'Matching categories' });
+    expect(within(results).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(results).getByText('Matches: Drone Coverage')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^reorder/i })).not.toBeInTheDocument();
+
+    await user.clear(search);
+    await user.type(search, 'nadaswaram');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'No category or service matches that.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(search).toHaveValue('');
+    expect(await screen.findByRole('list', { name: 'Categories' })).toBeInTheDocument();
+  });
+
+  it('adds a category with a chosen icon and opens it (user request 2026-12-13)', async () => {
+    const user = userEvent.setup();
+    const backend = start();
+    await user.click(await screen.findByRole('button', { name: 'Add category' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add category' });
+    await user.type(within(dialog).getByLabelText('Category name'), 'Pooja Items');
+    const icons = within(dialog).getByRole('radiogroup', { name: 'Icon' });
+    expect(within(icons).getByRole('radio', { name: 'General' })).toBeChecked();
+    await user.click(within(icons).getByRole('radio', { name: 'Gifts' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Work' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add category' }));
+
+    expect(await screen.findByRole('heading', { name: 'Pooja Items' })).toBeInTheDocument();
+    expect(backend.calls).toContainEqual({
+      method: 'POST',
+      path: '/catalogue/categories',
+      body: { name: 'Pooja Items', icon: 'gift', parameters: ['work'] },
+    });
     expect(
-      within(rail).getByRole('button', { name: /photography and videography, 3 services/i }),
-    ).toHaveAttribute('aria-current', 'true');
-    expect(within(rail).getByRole('button', { name: /decor, 1 service$/i })).toBeInTheDocument();
-    expect(within(rail).getByText('Archived (1)')).toBeInTheDocument();
+      screen.getByRole('button', { name: 'Change icon for Pooja Items (now Gifts)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('changes only the icon from the big icon, sending just the icon', async () => {
+    const user = userEvent.setup();
+    const backend = start({ path: PHOTO });
+    await user.click(
+      await screen.findByRole('button', {
+        name: /change icon for photography and videography \(now photography\)/i,
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Edit category' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Video' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save category' }));
+
+    await waitFor(() => {
+      expect(backend.calls.at(-1)).toEqual({
+        method: 'PATCH',
+        path: '/catalogue/categories/c-photo',
+        body: { icon: 'video' },
+      });
+    });
+    expect(await screen.findByRole('button', { name: /now video\)/i })).toBeInTheDocument();
+  });
+
+  it('moves a category later from its menu (the alternative to dragging a tile)', async () => {
+    const user = userEvent.setup();
+    const backend = start({ path: PHOTO });
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions for Photography and Videography' }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Move later' }));
+    expect(backend.calls).toContainEqual({
+      method: 'PUT',
+      path: '/catalogue/categories/order',
+      body: { ids: ['c-decor', 'c-photo', 'c-legal'] },
+    });
   });
 
   it("shows Inherit or the override, so a service's override visibly wins over the category", async () => {
-    start();
+    start({ path: PHOTO });
     await screen.findByRole('table');
     expect(within(rowFor(/candid photography/i)).getAllByText('Inherit').length).toBeGreaterThan(0);
     expect(
@@ -60,7 +165,7 @@ describe('S2 service catalogue', () => {
 
   it('hides a service from the client form with the toggle', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     const toggle = await screen.findByRole('switch', {
       name: /show candid photography on the client form/i,
     });
@@ -78,7 +183,7 @@ describe('S2 service catalogue', () => {
 
   it('adds a service with its own parameters', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(await screen.findByRole('button', { name: 'Add service' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Add service' });
@@ -105,7 +210,7 @@ describe('S2 service catalogue', () => {
 
   it('turns on Rooms and guests for a service (decision 2026-11-27)', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(await screen.findByRole('button', { name: 'Add service' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add service' });
     await user.type(within(dialog).getByLabelText('Service name'), 'Homestay');
@@ -126,7 +231,7 @@ describe('S2 service catalogue', () => {
 
   it('asks for a parameter when overriding with none chosen', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(await screen.findByRole('button', { name: 'Add service' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add service' });
     await user.type(within(dialog).getByLabelText('Service name'), 'Reel');
@@ -139,24 +244,24 @@ describe('S2 service catalogue', () => {
 
   it('renames a category, and shows the server message for a duplicate name', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(
       await screen.findByRole('button', { name: 'Actions for Photography and Videography' }),
     );
-    await user.click(await screen.findByRole('menuitem', { name: 'Rename category' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit name and icon' }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Rename category' });
+    const dialog = await screen.findByRole('dialog', { name: 'Edit category' });
     const input = within(dialog).getByLabelText('Category name');
     await user.clear(input);
     await user.type(input, 'decor');
-    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save category' }));
     expect(
       await within(dialog).findByText('A category named "decor" already exists.'),
     ).toBeInTheDocument();
 
     await user.clear(input);
     await user.type(input, 'Photo and Video');
-    await user.click(within(dialog).getByRole('button', { name: 'Rename' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save category' }));
     expect(await screen.findByRole('heading', { name: 'Photo and Video' })).toBeInTheDocument();
     expect(backend.calls.at(-1)).toEqual({
       method: 'PATCH',
@@ -167,7 +272,7 @@ describe('S2 service catalogue', () => {
 
   it('moves a service down from the menu (the alternative to dragging), keeping archived ones last', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(await screen.findByRole('button', { name: 'Actions for Candid Photography' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Move down' }));
 
@@ -182,7 +287,7 @@ describe('S2 service catalogue', () => {
 
   it('archives a service with Undo, and restores an archived one', async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     await user.click(await screen.findByRole('button', { name: 'Actions for Drone Coverage' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Archive service' }));
 
@@ -213,7 +318,7 @@ describe('S2 service catalogue', () => {
 
   it("changes a category's parameters from the chips", async () => {
     const user = userEvent.setup();
-    const backend = start();
+    const backend = start({ path: PHOTO });
     const hours = await screen.findByRole('button', { name: 'Hours' });
     expect(hours).toHaveAttribute('aria-pressed', 'true');
     await user.click(hours);

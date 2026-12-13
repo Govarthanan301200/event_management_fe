@@ -70,7 +70,7 @@ export function SearchField({ id, label, placeholder, value, onSearch }: SearchF
         type="search"
         value={text}
         placeholder={placeholder}
-        className="h-10 pr-9 pl-9"
+        className="h-10 pr-9 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
         onChange={(event) => {
           setText(event.target.value);
           schedule(event.target.value);

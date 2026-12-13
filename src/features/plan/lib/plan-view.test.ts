@@ -21,6 +21,7 @@ const category = (id: string, extra: Partial<Catalogue['categories'][number]> = 
   parameters: ['pax' as const],
   paxPrefill: false,
   sizeLabels: [],
+  icon: 'general',
   archivedAt: null,
   services: [],
   ...extra,

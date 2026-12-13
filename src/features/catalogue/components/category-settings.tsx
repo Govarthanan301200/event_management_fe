@@ -31,7 +31,10 @@ export function CategorySettings({ category }: CategorySettingsProps) {
   };
 
   return (
-    <section aria-label={`${category.name} settings`} className="flex flex-col gap-4">
+    <section
+      aria-label={`${category.name} settings`}
+      className="flex flex-col gap-4 rounded-md border border-border bg-muted p-4 sm:p-5"
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         <span id="parameters-label" className="w-28 shrink-0 text-label text-muted-foreground">
           Parameters

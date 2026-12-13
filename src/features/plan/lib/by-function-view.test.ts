@@ -23,6 +23,7 @@ const category = (id: string, services: ReturnType<typeof service>[]) => ({
   parameters: ['pax' as const],
   paxPrefill: false,
   sizeLabels: [],
+  icon: 'general',
   archivedAt: null,
   services,
 });
